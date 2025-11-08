@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusantara Flix - Manajemen Media</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .table-hover tbody tr:hover {
+            background-color: rgba(0,0,0,.075);
+            cursor: pointer;
+        }
+        .btn-action {
+            transition: transform 0.2s;
+        }
+        .btn-action:hover {
+            transform: scale(1.05);
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        @media (max-width: 768px) {
+            .table-responsive {
+                font-size: 0.9rem;
+            }
+            .btn-sm {
+                padding: 0.2rem 0.4rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+<body class="bg-light">
+    <div class="loading-overlay">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-film"></i> Nusantara Flix
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col">
+                <h2 class="mb-0">
+                    <i class="bi bi-collection-play"></i> Manajemen Media
+                </h2>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-primary btn-action" onclick="UIController.prepareCreate()">
+                    <i class="bi bi-plus-lg"></i> Tambah Media
+                </button>
+            </div>
+        </div>
+
+        <div id="alertMessage" class="alert d-none" role="alert"></div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" width="80">ID</th>
+                                <th scope="col">Judul</th>
+                                <th scope="col" width="120">Tahun Rilis</th>
+                                <th scope="col" width="150">Genre</th>
+                                <th scope="col" width="200" class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mediaTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="mediaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="mediaModalLabel">
+                        <i class="bi bi-plus-circle"></i> Tambah Media Baru
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="mediaForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="mediaId">
+                        
+                        <div class="mb-3">
+                            <label for="judul" class="form-label">
+                                <i class="bi bi-card-text"></i> Judul
+                            </label>
+                            <input type="text" 
+                                class="form-control" 
+                                id="judul" 
+                                required 
+                                maxlength="255"
+                                placeholder="Masukkan judul media">
+                            <div class="form-text">Maksimal 255 karakter</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tahunRilis" class="form-label">
+                                <i class="bi bi-calendar-event"></i> Tahun Rilis
+                            </label>
+                            <input type="number" 
+                                class="form-control" 
+                                id="tahunRilis" 
+                                required 
+                                min="1900" 
+                                max="2100"
+                                placeholder="Contoh: 2024">
+                            <div class="form-text">Tahun antara 1900 - 2100</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="genre" class="form-label">
+                                <i class="bi bi-tags"></i> Genre
+                            </label>
+                            <input type="text" 
+                                class="form-control" 
+                                id="genre" 
+                                required
+                                maxlength="100" 
+                                placeholder="Contoh: Action, Drama, Comedy">
+                            <div class="form-text">Maksimal 100 karakter</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="saveButton">
+                            <i class="bi bi-check-circle"></i> Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle"></i> Konfirmasi
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Apakah Anda yakin ingin menghapus media ini?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x"></i> Batal
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">
+                        <i class="bi bi-trash"></i> Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
